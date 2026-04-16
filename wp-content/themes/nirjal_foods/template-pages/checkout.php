@@ -1,0 +1,155 @@
+<?php
+
+/**
+
+* Template Name: Checkout Page
+
+*/
+
+global $woocommerce;
+
+?>
+
+<?php get_header(); ?>
+
+ 
+
+    <div class="main_filter" id="filter">
+        <div class="overlay"></div>
+            <div class="content">
+                <div class="text-end">
+                    <button type="button" class="hide_filter"><i class="fa fa-times"></i></button>
+                </div>
+                <h4 class="filter_title">What are you looking for?</h4>
+                <form id="product-search-form">
+                    <div class="form-group row">
+                        <div class="col-lg-6 my-5 mx-auto search-div">
+                            <input type="text" class="form-control" id="product-search-input" placeholder="Search for a product">
+                            <button type="submit" class="search-btn"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                </form>
+                <div class="container">
+                    <div class="row" id="search-results">
+           
+                        <?php
+                            $args = array(
+                                'post_type'      => 'product', 
+                                'posts_per_page' => 6,
+                            );
+
+                            $products = new WP_Query($args);
+
+                                if ($products->have_posts()) :
+                                    while ($products->have_posts()) : $products->the_post(); ?>
+                                    <div class="col-lg-2 product">
+                                        <?php
+                                        global $product;
+                                        ?>
+                                        <a href="<?php the_permalink(); ?>">
+                                            <div class="search-img-div">
+                                                <?php the_post_thumbnail(); // Display the product thumbnail ?>
+                                            </div>
+                                            <h5 class="product-title">
+                                                <?php the_title(); // Display the product title ?>
+                                            </h5>
+                                        </a>
+                                        </div>
+                                        <?php
+                                    endwhile;
+                                    wp_reset_postdata();
+                                else :
+                                    echo '<p>No products found.</p>';
+                                endif;
+                                ?>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+
+    <script>
+        // AJAX for real-time searching
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchForm = document.getElementById('product-search-form');
+            const searchInput = document.getElementById('product-search-input');
+            const searchResults = document.getElementById('search-results');
+
+            searchForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const searchTerm = searchInput.value.trim();
+
+                if (searchTerm !== '') {
+                    fetchProducts(searchTerm);
+                }
+            });
+
+            function fetchProducts(searchTerm) {
+                fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=search_products&search_term=' + encodeURIComponent(searchTerm),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    displayProducts(data);
+                })
+                .catch(error => {
+                    console.error('Error fetching products:', error);
+                });
+            }
+
+            function displayProducts(products) {
+                searchResults.innerHTML = ''; // Clear previous search results
+
+                products.forEach(product => {
+                    const productHTML = `
+                        <div class="col-lg-2 product">
+                            <a href="${product.permalink}">
+                                <div class="search-img-div">
+                                    <img src="${product.product_image}" />
+                                </div>
+                                <h5 class="product-title">
+                                    ${product.product_title}
+                                </h5>
+                            </a>
+                        </div>`;
+                    searchResults.insertAdjacentHTML('beforeend', productHTML);
+                });
+            }
+        });
+    </script>
+
+
+    <div class="main">
+
+
+        <div class="container" data-aos="fade-up">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a title="Home" href="<?php echo get_site_url(); ?>">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+                </ol>
+            </nav>
+        </div>
+
+
+
+       
+
+        
+
+    </div>
+
+
+
+
+
+
+
+
+
+<?php get_footer(); ?>
